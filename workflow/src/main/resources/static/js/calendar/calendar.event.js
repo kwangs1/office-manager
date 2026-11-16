@@ -3,6 +3,7 @@ var tooltipEl = document.getElementById("calendarTooltip");
 
 document.addEventListener('DOMContentLoaded', function() {
 	CalendarService.initList(); // 달력 List 불러오는 함수.
+	CalendarService.bindEvents();
 	initSelectOptions();
 	var calendarOptions = {
 		initialDate: new Date(),

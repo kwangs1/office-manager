@@ -1,3 +1,17 @@
+// paging
+const PAGE_SIZE = 5;
+let limitState = { // 섹션별
+	dept: 5,
+	my: 5,
+	shared: 5
+}
+
+let cachedCals = { // 전역 데이터 보관용
+	dept: [],
+	my: [],
+	shared: []
+}
+
 const CalendarService = {
 	save : async function() {
 		const calNameInput = document.getElementById('calName');
@@ -74,9 +88,9 @@ const CalendarService = {
 		const res = await CalendarAPI.list();
 
 		if (res && res.data) {
-			const myCals = res.data.filter(cal => cal.calType === 'PERSONAL' && cal.ownerId === loginUserId);
-			const deptCals = res.data.filter(cal => cal.calType === 'DEPT' && cal.deptId === logindeptId);
-			const sharedCals = res.data.filter(cal => {
+			cachedCals.my = res.data.filter(cal => cal.calType === 'PERSONAL' && cal.ownerId === loginUserId);
+			cachedCals.dept = res.data.filter(cal => cal.calType === 'DEPT' && cal.deptId === logindeptId);
+			cachedCals.shared = res.data.filter(cal => {
 				if (cal.ownerId === loginUserId) return false;
 				
 				const isSharedToMe = cal.shareList.some(share => {
@@ -89,13 +103,47 @@ const CalendarService = {
 				});
 				return isSharedToMe;
 			});
-			
-			CalendarRender.MasterRender($('.master-dept-list'),deptCals);
-			CalendarRender.MasterRender($('.master-list'),myCals);
-			CalendarRender.MasterRender($('.share-list'),sharedCals);
+			this.renderAll();
 		}		
 	},
+
+	renderAll: function(){
+		this.renderSection('dept', $('.master-dept-list'), $('#deptMoreBtn'), $('#deptCloseBtn'));
+		this.renderSection('my', $('.master-list'), $('#myMoreBtn'), $('#myCloseBtn'));
+		this.renderSection('shared', $('.share-list'), $('#sharedMoreBtn'), $('#sharedCloseBtn'));
+	},
+
+	renderSection: function(type, $container, $moreBtn, $closeBtn){
+		const allItems = cachedCals[type];
+		const currentLimit = limitState[type];
+
+		const visibleItems = allItems.slice(0, currentLimit);
+		console.log("visibleItems", visibleItems)
+		CalendarRender.MasterRender($container, visibleItems);
+
+		if(allItems.length > currentLimit) {
+			$moreBtn.show();
+		}else{
+			$moreBtn.hide();
+		}
+		
+		if(currentLimit > PAGE_SIZE){
+			$closeBtn.show();
+		}else{
+			$closeBtn.hide();
+		}
+	},
+
+	increaseLimit: function(type){
+		limitState[type] += PAGE_SIZE;
+		this.renderAll();
+	},
 	
+	resetLimit: function(type){
+		limitState[type] = PAGE_SIZE;
+		this.renderAll();
+	},
+
 	getInfo: async function(id, isEditMode) {
 		const res = await CalendarAPI.info(id);
 		if (res && res.data) {
@@ -113,5 +161,20 @@ const CalendarService = {
 			alert("캘린더가 수정되었습니다.");
 			this.initList();
 		};
-	}
+	},
+
+	// 더보기 버튼 이벤트 바인딩.
+	bindEvents: function() {
+        // 부서 캘린더 버튼
+        $(document).on('click', '#deptMoreBtn', () => this.increaseLimit('dept'));
+        $(document).on('click', '#deptCloseBtn', () => this.resetLimit('dept'));
+
+        // 나의 캘린더 버튼
+        $(document).on('click', '#myMoreBtn', () => this.increaseLimit('my'));
+        $(document).on('click', '#myCloseBtn', () => this.resetLimit('my'));
+
+        // 공유 캘린더 버튼
+        $(document).on('click', '#sharedMoreBtn', () => this.increaseLimit('shared'));
+        $(document).on('click', '#sharedCloseBtn', () => this.resetLimit('shared'));
+    }
 }
