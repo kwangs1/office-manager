@@ -13,5 +13,13 @@ const CalendarAPI = {
 	
 	update: async (id, data) => {
 		return await callApi(`/api/calendars/${id}`, "PATCH", data);
+	},
+
+	delete: async (id, modId, delYn) => {
+		return await callApi(`/api/calendars/${id}/delete/${modId}/${delYn}`, "PATCH");
+	},
+
+	activeUpdate: async (id, modId, useYn) => {
+		return await callApi(`/api/calendars/${id}/active/${modId}/${useYn}`, "PATCH");
 	}
 }

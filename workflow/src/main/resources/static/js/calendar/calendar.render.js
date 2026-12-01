@@ -41,7 +41,7 @@ const CalendarRender = {
 		`: ``;
 
 		$('#info-shareBtn').html(shareBtnHtml);
-		const typeHtml  = isEditMode ? `
+/*		const typeHtml  = isEditMode ? `
 			<div class="radio-group">
 			<label class="radio-label"><input type="radio" name="calType" value="PERSONAL" ${data.calType === 'PERSONAL' ? 'checked' : ''}/> 개인</label>
 			<label class="radio-label"><input type="radio" name="calType" value="DEPT" ${data.calType === 'DEPT' ? 'checked' : ''}/> 부서</label>
@@ -51,6 +51,7 @@ const CalendarRender = {
 			<input type="text" value="${data.calType === 'DEPT' ? '부서달력' : '개인달력'}" readonly>
 		`
 		$('#info-calType-container').html(typeHtml);
+*/	
 		if (isEditMode) {
 			$('#info-calName').val(data.calName).attr('readonly', false);
 			$('#infoShareList').empty();
@@ -75,13 +76,40 @@ const CalendarRender = {
 			}).join('');
 			$('#infoShareList').html(shareHtml);
 		}
+		// 달력 주인 여부
+		var canManage = false;
+		if (data.calType === 'PERSONAL') {
+			canManage  = (Number(data.ownerId) === Number(loginUserId));
+		} else if (data.calType === 'DEPT'){
+			canManage  = (Number(data.deptId) === Number(logindeptId));
+		}
 		
+		let activeBtn = ''; // 사용, 미사용 여부
+		let statusBtn = ''; // 삭제, 삭제취소
+		let updateBtn = ''; // 수정 버튼
+		if (canManage){
+			if (data.useYn === 'Y') {
+				activeBtn = `<button type="button" onclick="CalendarService.activeUpdate(${data.calMasterId},${loginUserId},'${data.useYn}')">비활성화</button>`;
+			} else {
+				activeBtn = `<button type="button" onclick="CalendarService.activeUpdate(${data.calMasterId},${loginUserId},'${data.useYn}')">활성화</button>`;
+			}
+			
+			if (data.delYn === 'Y') {
+				statusBtn = `<button type="button" onclick="CalendarService.delete(${data.calMasterId},${loginUserId},'${data.delYn}')">복구</button>`;
+			} else {
+				statusBtn = `<button type="button" onclick="CalendarService.delete(${data.calMasterId},${loginUserId},'${data.delYn}')">삭제</button>`;
+			}
+
+			updateBtn = `<button type="button" class="btn-edit" onclick="CalendarRender.handleEditMode(${JSON.stringify(data).replace(/"/g, '&quot;')})">수정</button>`;
+		}
+
 		const footerHtml = isEditMode ? `
 			<button type="button" class="btn-edit" onclick="CalendarService.update(${data.calMasterId},${JSON.stringify(data).replace(/"/g, '&quot;')})">저장</button>
 			<button type="button" class="btn-cancel" onclick="ModalManager.close('MasterInfoModal')">닫기</button>
 		` : `
-			<button type="button" class="btn-edit" onclick="CalendarRender.handleEditMode(${JSON.stringify(data).replace(/"/g, '&quot;')})">수정</button>
-			<button type="button" class="btn-del" onclick="deleteCalendar()">삭제</button>
+			${updateBtn}
+			${activeBtn}
+			${statusBtn}
 			<button type="button" class="btn-cancel" onclick="ModalManager.close('MasterInfoModal')">닫기</button>
 		`;
 		$('#info-footer').html(footerHtml);

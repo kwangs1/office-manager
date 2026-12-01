@@ -25,6 +25,10 @@ public interface CalendarMapper {
 	CalendarMaster findById(Integer calendarId);
 	
 	int update(CalendarMaster master);
+
+	int useYnUpdate(CalendarMaster master);
 	
+	int delYnUpdate(CalendarMaster master);
+
 	void deleteShareByMasterId(Integer calendarId);
 }

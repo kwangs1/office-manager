@@ -158,11 +158,28 @@ const CalendarService = {
 		
 		if(result){
 			this.getInfo(id, false);
-			alert("캘린더가 수정되었습니다.");
+			alert("캘린더정보가 수정되었습니다.");
 			this.initList();
 		};
 	},
 
+	delete: async function(id, loginUserId, delYn) {
+		const result = await CalendarAPI.delete(id, loginUserId, delYn);
+		if(result){
+			ModalManager.close('MasterInfoModal');
+			alert("캘린더정보가 수정되었습니다.");
+			this.initList();
+		}
+	},
+
+	activeUpdate: async function(id, loginUserId, useYn) {
+		const result = await CalendarAPI.activeUpdate(id, loginUserId, useYn);
+		if(result){
+			ModalManager.close('MasterInfoModal');
+			alert("캘린더정보가 수정되었습니다.");
+			this.initList();
+		}
+	},
 	// 더보기 버튼 이벤트 바인딩.
 	bindEvents: function() {
         // 부서 캘린더 버튼

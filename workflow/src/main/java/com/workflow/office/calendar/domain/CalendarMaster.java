@@ -1,6 +1,9 @@
 package com.workflow.office.calendar.domain;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+
+import org.springframework.security.access.AccessDeniedException;
 
 import com.workflow.office.calendar.dto.CalendarDTO;
 
@@ -46,6 +49,18 @@ public class CalendarMaster {
 		}
 	}
 	
+	public void validateManagePermission(Integer loginUserId, Integer loginDeptId){
+		if ("PERSONAL".equals(this.calType)){
+			if (!Objects.equals(this.ownerId, loginUserId)) {
+				throw new AccessDeniedException("calendar.permission.denied");
+			}
+		} else if ("DEPT".equals(this.calType)){
+			if (loginDeptId == null || !Objects.equals(this.deptId, loginDeptId)) {
+				throw new AccessDeniedException("calendar.permission.denied");
+			}
+		}
+	}
+
 	public void updateMaster(CalendarDTO.MasterUpdateRequest updateDto) {
 		if (updateDto.getCalName() == null || updateDto.getCalName().isBlank()) {
 			throw new IllegalArgumentException("calNm.required");
@@ -57,14 +72,18 @@ public class CalendarMaster {
 		
 		this.calName = updateDto.getCalName();
 		this.calType = updateDto.getCalType();
-		this.useYn = updateDto.getUseYn() != null ? updateDto.getUseYn() : this.useYn;
-		this.delYn = updateDto.getDelYn() != null ? updateDto.getDelYn() : this.delYn;
 		this.modId = updateDto.getModId();
 		this.modDt = LocalDateTime.now();
 	}
 	
 	public void changeDelYn(String delYn, Integer modId) {
-		this.delYn = delYn;
+		this.delYn = "N".equals(delYn) ? "Y" : "N";
+		this.modId = modId;
+		this.modDt = LocalDateTime.now();
+	}
+
+	public void changeUseYn(String useYn, Integer modId){
+		this.useYn = "Y".equals(useYn) ? "N" : "Y";
 		this.modId = modId;
 		this.modDt = LocalDateTime.now();
 	}

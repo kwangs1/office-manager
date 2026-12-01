@@ -1,6 +1,7 @@
 package com.workflow.office.calendar.dto;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.workflow.office.calendar.domain.CalendarMaster;
@@ -51,9 +52,9 @@ public class CalendarDTO {
 		
 		public int getAuthLevel() {
 			int level = 0;
-			if ("Y".equals(read_auth))		level |= 1;
-			if ("Y".equals(write_auth))		level |= 2;
-			if ("Y".equals(modify_auth))	level |= 4;
+			if ("Y".equals(read_auth))		level |= CalendarShare.READ;
+			if ("Y".equals(write_auth))		level |= CalendarShare.WRITE;
+			if ("Y".equals(modify_auth))	level |= CalendarShare.MODIFY;
 			return level;
 		}
 	}
@@ -116,7 +117,7 @@ public class CalendarDTO {
 		private List<ShareResponse> shareList;
 		
 		public Response(CalendarMaster master) {
-			this(master, null);
+			this(master, new ArrayList<>());
 		}
 		
 		public Response(CalendarMaster master, List<ShareResponse> shareList) {
@@ -131,12 +132,11 @@ public class CalendarDTO {
 			this.regDt = master.getRegDt();
 			this.modId = master.getModId();
 			this.modDt = master.getModDt();
-			this.shareList = shareList;
+			this.shareList = (shareList != null) ? shareList : new ArrayList<>();
 		}
 		
 		public void setOwnerName(String ownerName) {
 			this.ownerName = ownerName;
 		}
 	}
-
 }

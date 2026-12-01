@@ -12,8 +12,10 @@ public interface CalendarService {
 	
 	CalendarDTO.Response register(CalendarDTO.MasterCreateRequest requestDto);
 	
-	CalendarDTO.Response update(Integer calendarId, CalendarDTO.MasterUpdateRequest updateDto);
+	CalendarDTO.Response update(Integer calendarId, CalendarDTO.MasterUpdateRequest updateDto, Integer loginUserId, Integer loginDeptId);
 	
-	CalendarDTO.Response delYnUpdate(Integer calendarId, Integer modId);
+	CalendarDTO.Response delYnUpdate(Integer calendarId, Integer modId, String delYn, Integer loginUserId, Integer loginDeptId);
+
+	CalendarDTO.Response useYnUpdate(Integer calendarId, Integer modId, String useYn, Integer loginUserId, Integer loginDeptId);
 	
 }

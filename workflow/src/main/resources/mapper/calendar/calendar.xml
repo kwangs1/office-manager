@@ -101,14 +101,24 @@
 		<set>
 			<if test="calName != null">cal_name = #{calName},</if> 
 			<if test="calType != null">cal_type = #{calType},</if>
-			<if test="useYn != null">use_yn = #{useYn},</if>
-			<if test="delYn != null">del_yn = #{delYn},</if>
 			<if test="modId != null">mod_id = #{modId},</if>
 			mod_dt = #{modDt}
 		</set>
 		 where cal_master_id = #{calMasterId}	
 	</update>
 	
+	<update id="useYnUpdate" parameterType="com.workflow.office.calendar.domain.CalendarMaster">
+		UPDATE TB_CALENDAR_MASTER
+			SET use_yn = #{useYn}
+		WHERE cal_master_id = #{calMasterId}
+	</update>
+
+	<update id="delYnUpdate" parameterType="com.workflow.office.calendar.domain.CalendarMaster">
+		UPDATE TB_CALENDAR_MASTER
+			SET del_yn = #{delYn}
+		WHERE cal_master_id = #{calMasterId}
+	</update>
+
 	<delete id="deleteShareByMasterId">
 		DELETE FROM TB_CALENDAR_SHARE WHERE cal_master_id = #{calMasterId}
 	</delete>
