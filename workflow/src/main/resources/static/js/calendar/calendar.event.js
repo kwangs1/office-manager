@@ -20,10 +20,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		selectMirror: true,
 		dayMaxEvents: true,
 		editable: true,
-		/*eventSources: [
+		eventSources: [
 			{
-				url:'/study/calendar/event',
-				method: 'get',
+				url:'/api/schedule/list',
+				method: 'GET',
 				extraParams: {
 					cmd : 'getEvents'
 				},
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				color: 'LightBlue',
 				textColor: 'black'
 			}
-		],*/
+		],
 		eventDataTransform: function(eventData){
 			if (eventData.allDayYn === 'Y'){
 				eventData.allDay = true;

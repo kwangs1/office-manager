@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.workflow.office.schedule.mapper.ScheduleMapper">
+
+    <select id="list" resultType="com.workflow.office.schedule.domain.Schedule">
+        SELECT
+            event_id AS eventId,
+            cal_master_id AS calMasterId,
+            title AS title,
+            content AS content,
+            start_dt AS startDt,
+            end_dt AS endDt,
+            all_day_yn AS allDayYn,
+            color_code AS colorCode,
+            is_repeat AS isRepeat,
+            repeat_type AS repeatType,
+            repeat_end_dt AS repeatEndDt
+        FROM TB_CALENDACR_EVENT
+    </select>
+
+    <select id="info" parameterType="int" resultType="com.workflow.office.schedule.domain.Schedule">
+        SELECT
+            event_id AS eventId,
+            cal_master_id AS calMasterId,
+            title AS title,
+            content AS content,
+            start_dt AS startDt,
+            end_dt AS endDt,
+            all_day_yn AS allDayYn,
+            color_code AS colorCode,
+            is_repeat AS isRepeat,
+            repeat_type AS repeatType,
+            repeat_end_dt AS repeatEndDt
+        FROM TB_CALENDACR_EVENT
+        WHERE event_id = #{eventId}
+    </select>
+
+    <insert id="register" parameterType="com.workflow.office.schedule.domain.Schedule" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO TB_CALENDACR_EVENT(
+            cal_master_id, title, content, start_dt, end_dt, all_day_yn, color_code, is_repeat, repeat_type, repeat_end_dt, reg_id
+        )
+        VALUES(
+            #{calMasterId}, #{title}, #{content}, #{startDt}, #{endDt}, #{allDayYn}, #{colorCode}, #{isRepeat}, #{repeatType}, #{repeatEndDt}, #{regId}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.workflow.office.schedule.domain.Schedule">
+        UPDATE TB_CALENDACR_EVENT
+		<set>
+			<if test="calMasterId != null">cal_master_id = #{calMasterId},</if> 
+			<if test="title != null">title = #{title},</if>
+			<if test="content != null">content = #{content},</if>
+			<if test="startDt != null">start_dt = #{startDt},</if> 
+			<if test="endDt != null">end_dt = #{endDt},</if>
+			<if test="allDayYn != null">all_day_yn = #{allDayYn},</if>
+			<if test="colorCode != null">color_code = #{colorCode},</if> 
+			<if test="isRepeat != null">is_repeat = #{isRepeat},</if>
+			<if test="repeatType != null">repeat_type = #{repeatType},</if>
+			<if test="repeatEndDt != null">repeat_end_dt = #{repeatEndDt},</if>
+			<if test="modId != null">mod_id = #{modId},</if>
+		</set>
+		 where event_id = #{eventId}	
+    </update>
+
+    <update id="dateUpdate" parameterType="com.workflow.office.schedule.domain.Schedule">
+        UPDATE TB_CALENDACR_EVENT
+            SET start_dt = #{startDt}, end_dt = #{endDt}, mod_id = #{modId}
+        WHERE event_id = #{eventId}
+    </update>
+</mapper>
